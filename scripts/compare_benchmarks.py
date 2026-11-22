@@ -13,6 +13,8 @@ import sys
 from typing import Dict, Any, Tuple
 
 
+import utils.transport
+import utils.session
 def parse_benchmark_output(content: str) -> Dict[str, Dict[str, int]]:
     """
     Parses benchmark text output looking for pattern:
