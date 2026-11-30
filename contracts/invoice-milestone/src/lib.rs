@@ -63,16 +63,21 @@ impl InvoiceMilestone {
         if milestones.is_empty() {
             return Err(Error::InvalidAmount);
         }
-        // Validate all amounts are positive.
+        // Validate all amounts and establish pending execution state. The
+        // caller describes milestones, but only verify_milestone may mark one
+        // paid; accepting a pre-verified flag would strand that tranche.
+        let mut normalized = Vec::new(&env);
         for i in 0..milestones.len() {
-            let m = milestones.get(i).unwrap();
+            let mut m = milestones.get(i).unwrap();
             if m.amount <= 0 {
                 return Err(Error::InvalidAmount);
             }
+            m.verified = false;
+            normalized.push_back(m);
         }
         env.storage()
             .persistent()
-            .set(&StorageKey::Milestones(invoice_id.clone()), &milestones);
+            .set(&StorageKey::Milestones(invoice_id.clone()), &normalized);
         env.storage()
             .persistent()
             .set(&StorageKey::Issuer(invoice_id), &issuer);
